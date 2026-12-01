@@ -1,0 +1,563 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AGS ERP Analytics API",
+    "version": "2.1.0",
+    "description": "Production Analytics API for AGS Foods ERP powered by Google Apps Script. This API provides analytics for dashboard, sales, expenses, production, employees, attendance, grocery vendor ledger and system health.",
+    "contact": {
+      "name": "AGS Foods",
+      "email": "support@agsfoods.local"
+    },
+    "license": {
+      "name": "Private API"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://script.google.com",
+      "description": "AGS ERP Production Server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Dashboard",
+      "description": "Overall business KPIs"
+    },
+    {
+      "name": "Sales",
+      "description": "Sales analytics"
+    },
+    {
+      "name": "Expenses",
+      "description": "Expense analytics"
+    },
+    {
+      "name": "Production",
+      "description": "Kitchen production and menu analytics including estimated menu quantities sold (Produced - Waste), production trends, wastage analysis and top produced menu items."
+    },
+    {
+      "name": "menusales",
+      "description": "Use this action for menu item quantities, top-selling menu items, estimated quantities sold, and menu-wise analytics."
+    },
+    {
+      "name": "Employees",
+      "description": "Payroll analytics"
+    },
+    {
+      "name": "Attendance",
+      "description": "Attendance analytics"
+    },
+    {
+      "name": "Vendors",
+      "description": "Grocery Vendor Ledger analytics"
+    },
+    {
+      "name": "System",
+      "description": "API Health & Diagnostics"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiToken": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "token"
+      }
+    },
+    "schemas": {
+      "SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "error"
+        ]
+      },
+      "DashboardResponse": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "object"
+          },
+          "month": {
+            "type": "object"
+          },
+          "groceryVendor": {
+            "type": "object"
+          }
+        }
+      },
+      "SalesResponse": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object",
+            "description": "Sales summary including total sales, early morning sales, morning sales, evening sales, average daily sales and total days."
+          },
+          "dailyTrend": {
+            "type": "object",
+            "description": "Daily sales trend including early morning, morning, evening and total sales for each date."
+          },
+          "highestSalesDays": {
+            "type": "array",
+            "description": "Top sales days ranked by total sales, including early morning, morning, evening and total sales.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "lowestSalesDays": {
+            "type": "array",
+            "description": "Lowest sales days ranked by total sales, including early morning, morning, evening and total sales.",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "ExpenseResponse": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object"
+          },
+          "categoryBreakdown": {
+            "type": "object"
+          },
+          "vendorBreakdown": {
+            "type": "object"
+          },
+          "itemBreakdown": {
+            "type": "object"
+          },
+          "categoryItemBreakdown": {
+            "type": "object",
+            "description": "Items grouped under each expense category."
+          },
+          "expenseAnalytics": {
+            "type": "object",
+            "description": "Detailed analytics for each purchased item including quantity, amount, average purchase rate, purchase days and vendors."
+          },
+          "transactions": {
+            "type": "array",
+            "description": "Individual expense transaction records after applying all requested filters (date, month, category, item, vendor and payment mode). Each record includes transaction date, category, item, quantity, unit, unit price, amount, vendor, payment mode and other transaction details.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "comparison": {
+            "type": "object",
+            "description": "Comparison of current period versus previous period including quantity, amount and rate differences."
+          },
+          "paymentModeBreakdown": {
+            "type": "object"
+          },
+          "dailyTrend": {
+            "type": "object"
+          },
+          "topExpenseItems": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "topVendors": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "ProductionResponse": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object"
+          },
+          "productionByItem": {
+            "type": "object"
+          },
+          "menuAnalytics": {
+            "type": "object",
+            "description": "Menu-wise analytics including produced quantity, waste quantity, estimated quantity sold (Produced - Waste), production efficiency and production records. Use this object to answer questions about menu quantities sold."
+          },
+          "productionByShift": {
+            "type": "object"
+          },
+          "dailyTrend": {
+            "type": "object"
+          },
+          "topProduced": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "highestWaste": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "MenuSalesResponse": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object"
+          },
+          "menuAnalytics": {
+            "type": "object"
+          },
+          "topProduced": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "highestWaste": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "EmployeeResponse": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object"
+          },
+          "employeeWise": {
+            "type": "object"
+          },
+          "attendanceSummary": {
+            "type": "object"
+          },
+          "paymentSummary": {
+            "type": "object"
+          },
+          "topSalaryPaid": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "AttendanceResponse": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object"
+          },
+          "employeeWise": {
+            "type": "object"
+          },
+          "shiftWise": {
+            "type": "object"
+          },
+          "dailyTrend": {
+            "type": "object"
+          }
+        }
+      },
+      "VendorLedgerResponse": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object"
+          },
+          "paymentSplit": {
+            "type": "object"
+          },
+          "dailyTrend": {
+            "type": "object"
+          },
+          "monthlyTrend": {
+            "type": "object"
+          },
+          "outstanding": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "transactions": {
+            "type": "array",
+            "description": "Individual grocery vendor ledger transactions after applying the requested date or month filters. Each record contains date, bill amount, cash payment, UPI payment, balance and notes.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "month": {
+                  "type": "string"
+                },
+                "bill": {
+                  "type": "number"
+                },
+                "cash": {
+                  "type": "number"
+                },
+                "upi": {
+                  "type": "number"
+                },
+                "balance": {
+                  "type": "number"
+                },
+                "notes": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "apiVersion": {
+            "type": "string"
+          },
+          "generatedAt": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "cache": {
+            "type": "object",
+            "properties": {
+              "masterCount": {
+                "type": "integer"
+              },
+              "lookupCount": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Success": {
+        "description": "Successful request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SuccessResponse"
+            }
+          }
+        }
+      },
+      "Failure": {
+        "description": "Request failed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/macros/s/AKfycbzcF4S3iG-Puk_O7byUhSBYFMGueZBFwd8b6e_SmwGtmhdUq9AbxP09hcoIWWd39Pfeyg/exec": {
+      "get": {
+        "tags": [
+          "Dashboard",
+          "Sales",
+          "Expenses",
+          "Production",
+          "menusales",
+          "Employees",
+          "Attendance",
+          "Vendors",
+          "System"
+        ],
+        "operationId": "executeAnalytics",
+        "summary": "Retrieve AGS ERP analytics including sales, expenses, dashboard, production, attendance, employees, vendors, and health.",
+        "description": "Returns dashboard, sales, menusales, expenses, production, employees, attendance, vendors and health analytics depending on the action parameter.",
+        "security": [
+          {
+            "ApiToken": []
+          }
+        ],
+        "x-openai-isConsequential": false,
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": true,
+            "description": "Analytics module to execute",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "dashboard",
+                "sales",
+                "expenses",
+                "production",
+                "menusales",
+                "vendors",
+                "employees",
+                "attendance",
+                "health"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Controls the expense response size. Use 'summary' when the user asks for total expenses, total quantity, record count, or daily average. Use 'analytics' for category, vendor, item, payment-mode and daily breakdowns. Use 'transactions' only when the user explicitly asks for individual expense records with dates, quantities, unit prices or amounts.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "analytics",
+                "transactions"
+              ],
+              "default": "summary"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Start date (yyyy-MM-dd)",
+            "schema": {
+              "type": "string",
+              "example": "2026-06-01"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "End date (yyyy-MM-dd)",
+            "schema": {
+              "type": "string",
+              "example": "2026-06-30"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "description": "Month in yyyy-MM format",
+            "schema": {
+              "type": "string",
+              "example": "2026-06"
+            }
+          },
+          {
+            "name": "item",
+            "in": "query",
+            "required": false,
+            "description": "Expense item ID or item name. Supports searching by human-readable item name such as 'Gas Cylinder', 'Rice', 'Tomato', etc.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Expense item ID or item name. Supports searching by human-readable item name such as 'Grocery', 'Vegetables', 'Utility', etc.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vendor",
+            "in": "query",
+            "required": false,
+            "description": "Vendor Name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "employee",
+            "in": "query",
+            "required": false,
+            "description": "Employee ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "shift",
+            "in": "query",
+            "required": false,
+            "description": "Shift ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Attendance Status",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Analytics Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    }
+  }
+}
